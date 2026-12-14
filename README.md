@@ -1,81 +1,90 @@
 # API de Voz Ultra-Realista e "Infinita"
 
-API REST gratuita de Text-to-Speech de alta qualidade usando **Coqui TTS** (modelo VITS português) + **FastAPI** + **Docker**.
+API REST de Text-to-Speech com **Coqui TTS** + **FastAPI** + **Docker**.
 
-Pronto para deploy em **Railway** ou **Fly.io** (plano free).
+Agora com suporte a **troca de voz** e **clonagem de voz** ("mudar a voz dela").
+
+## O que dá pra fazer
+
+- Gerar fala em português (e outros idiomas)
+- Escolher entre várias vozes femininas/masculinas (com XTTS)
+- **Clonar qualquer voz** enviando um áudio de referência de 6–15 segundos
 
 ## Endpoints
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| `POST` | `/synthesize` | Recebe `{"text": "..."}` e retorna áudio WAV |
-| `GET`  | `/health`     | Health-check |
-| `GET`  | `/`           | Info da API |
+| `POST` | `/synthesize` | Texto → áudio WAV (com opção de voz e idioma) |
+| `POST` | `/synthesize-clone` | Clona a voz a partir de um áudio de referência |
+| `GET`  | `/speakers` | Lista os falantes disponíveis |
+| `GET`  | `/demo` | Página de demonstração interativa |
+| `GET`  | `/health` | Health-check |
 
-## Exemplo de uso
-
-```bash
-curl -X POST https://sua-url.up.railway.app/synthesize \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Olá! Esta é uma voz gerada com Coqui TTS."}' \
-  --output fala.wav
-```
-
-## Estrutura
-
-```
-├── main.py              # FastAPI app
-├── tts_service.py       # Wrapper do Coqui TTS
-├── requirements.txt
-├── Dockerfile
-├── download_model.sh    # Pré-baixa o modelo (opcional)
-└── README.md
-```
-
-## Rodando localmente
+## Exemplo rápido
 
 ```bash
-# 1. Build
-docker build -t voice-api .
-
-# 2. Run
-docker run -p 8000:8000 voice-api
-
-# 3. Teste
+# Voz padrão
 curl -X POST http://localhost:8000/synthesize \
   -H "Content-Type: application/json" \
-  -d '{"text": "Olá, bem-vindo à API de voz infinita."}' \
-  --output out.wav
+  -d '{"text": "Olá! Mudando a voz dela agora.", "language": "pt"}' \
+  --output fala.wav
+
+# Escolhendo uma voz feminina específica (precisa do modelo XTTS)
+curl -X POST http://localhost:8000/synthesize \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Oi, eu sou a Claribel.", "language": "pt", "voice_id": "Claribel Dervla"}' \
+  --output claribel.wav
 ```
 
-## Deploy no Railway (recomendado)
+## Como mudar a voz dela
 
-1. Crie conta em [railway.app](https://railway.app) e conecte o GitHub
-2. **New Project** → Deploy from GitHub repo → selecione este repositório
-3. Railway detecta o `Dockerfile` automaticamente
-4. Defina a porta **8000** (Settings → Networking)
-5. Deploy! A URL pública ficará disponível em poucos minutos
+### Opção 1 – Selecionar uma voz pronta (XTTS)
+No demo (`/demo`) ou na API, escolha uma das vozes femininas:
+- Claribel Dervla
+- Daisy Studious
+- Ana Florence
+- Sofia Hellen
+- etc.
 
-> **Nota:** Na primeira execução o modelo (~150-300 MB) será baixado. Isso pode levar 1-3 minutos.
+### Opção 2 – Clonar a voz dela de verdade
+1. Grave 6–15 segundos da voz que você quer (áudio limpo)
+2. No demo, vá na aba **"Clonar voz"**
+3. Envie o áudio + o texto
+4. A API gera a fala com a voz clonada
 
-## Deploy no Fly.io
+## Modelos
+
+| Modelo | Quando usar | Variável de ambiente |
+|--------|-------------|----------------------|
+| `tts_models/pt/cv/vits` (padrão) | Leve, bom pro plano free | (já é o default) |
+| `tts_models/multilingual/multi-dataset/xtts_v2` | Melhor qualidade + troca de voz + clonagem | `TTS_MODEL_NAME=tts_models/multilingual/multi-dataset/xtts_v2` |
+
+Para ativar o XTTS (recomendado se quiser mudar a voz dela):
 
 ```bash
-fly launch --name voice-api --region gru --no-deploy
-fly secrets set TTS_MODEL_NAME=tts_models/pt/cv/vits
-fly deploy
+# No Railway / Fly.io, defina a variável de ambiente:
+TTS_MODEL_NAME=tts_models/multilingual/multi-dataset/xtts_v2
 ```
 
-## Modelo usado
+> ⚠️ XTTS usa mais memória (~2 GB). No plano free do Railway pode precisar de upgrade ou de uma instância com mais RAM.
 
-- **Modelo padrão:** `tts_models/pt/cv/vits` (VITS treinado em Common Voice português)
-- Qualidade boa em CPU, baixo consumo de memória
-- Licença permissiva (BSD)
+## Deploy no Railway
 
-Você pode trocar o modelo via variável de ambiente `TTS_MODEL_NAME`.
+1. Conecte este repositório no [railway.app](https://railway.app)
+2. Defina a variável `TTS_MODEL_NAME` se quiser XTTS
+3. Porta **8000**
+4. Pronto. Acesse `/demo` na URL pública
 
-Para qualidade ainda maior (com clonagem de voz) use XTTS-v2, mas ele é bem mais pesado (~1.8 GB) e tem licença não-comercial.
+## Rodando local
+
+```bash
+docker build -t voice-api .
+docker run -p 8000:8000 -e TTS_MODEL_NAME=tts_models/multilingual/multi-dataset/xtts_v2 voice-api
+```
+
+Depois abra: http://localhost:8000/demo
 
 ## Licença
 
-MIT (código). O modelo VITS pt/cv segue a licença do dataset Common Voice / Coqui.
+Código: MIT  
+Modelos: ver licenças do Coqui TTS (VITS = permissiva, XTTS = CPML não-comercial)
