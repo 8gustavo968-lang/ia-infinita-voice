@@ -3,254 +3,142 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demo – API de Voz Infinita</title>
+  <title>Voz Realista</title>
   <style>
     :root {
-      --bg: #0f0f13;
-      --card: #1a1a24;
-      --accent: #7c5cff;
-      --text: #e8e8f0;
-      --muted: #9a9ab0;
+      --bg: #0c0c10;
+      --card: #16161e;
+      --accent: #8b5cf6;
+      --text: #f1f1f5;
+      --muted: #8888a0;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 2rem 1.2rem;
-      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
     }
-    h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
-    .subtitle { color: var(--muted); margin-bottom: 1.8rem; }
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.8rem;
+    }
     .card {
       background: var(--card);
-      border-radius: 14px;
-      padding: 1.4rem;
-      margin-bottom: 1.4rem;
-      border: 1px solid #2a2a3a;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid #252532;
     }
-    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.4rem; }
-    textarea, select, input[type="file"] {
+    textarea {
       width: 100%;
-      background: #12121a;
-      border: 1px solid #333;
-      border-radius: 8px;
+      height: 130px;
+      background: #0f0f16;
+      border: 1px solid #2e2e3e;
+      border-radius: 10px;
       color: var(--text);
-      padding: 0.7rem;
-      font-size: 1rem;
+      padding: 1rem;
+      font-size: 1.05rem;
+      resize: vertical;
+      line-height: 1.5;
     }
-    textarea { height: 110px; resize: vertical; }
-    select { cursor: pointer; }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
     button {
+      width: 100%;
+      margin-top: 1rem;
       background: var(--accent);
       color: white;
       border: none;
-      border-radius: 8px;
-      padding: 0.7rem 1.5rem;
-      font-size: 1rem;
-      cursor: pointer;
-      margin-top: 0.9rem;
+      border-radius: 10px;
+      padding: 0.9rem;
+      font-size: 1.05rem;
       font-weight: 600;
-    }
-    button:hover { filter: brightness(1.1); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    audio { width: 100%; margin-top: 1rem; }
-    .status { margin-top: 0.8rem; font-size: 0.9rem; color: var(--muted); }
-    .row { display: flex; gap: 1rem; flex-wrap: wrap; }
-    .row > div { flex: 1; min-width: 140px; }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .tab {
-      background: transparent;
-      border: 1px solid #333;
-      color: var(--muted);
-      padding: 0.4rem 1rem;
-      border-radius: 20px;
       cursor: pointer;
-      font-size: 0.9rem;
+      transition: filter 0.15s;
     }
-    .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
-    .hidden { display: none; }
+    button:hover { filter: brightness(1.12); }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 0.9rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 1.3em;
+    }
+    audio {
+      width: 100%;
+      margin-top: 1.2rem;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
-  <h1>🎤 Voz Infinita</h1>
-  <p class="subtitle">Gere fala realista e mude a voz facilmente</p>
+  <div class="container">
+    <h1>🎙️ Voz Realista</h1>
+    <p class="subtitle">Uma voz natural e expressiva</p>
 
-  <div class="tabs">
-    <button class="tab active" data-tab="normal">Voz padrão / selecionar</button>
-    <button class="tab" data-tab="clone">Clonar voz (XTTS)</button>
-  </div>
+    <div class="card">
+      <textarea id="txt" placeholder="Digite o texto aqui...">Olá! Eu sou uma voz realista e expressiva. Posso falar com entonação natural, pausas e emoção.</textarea>
 
-  <!-- Aba normal -->
-  <div id="panel-normal" class="card">
-    <label for="txt">Texto</label>
-    <textarea id="txt">Olá! Esta é uma demonstração da API de voz. Você pode mudar a voz dela abaixo.</textarea>
-
-    <div class="row" style="margin-top: 1rem;">
-      <div>
-        <label for="lang">Idioma</label>
-        <select id="lang">
-          <option value="pt" selected>Português</option>
-          <option value="en">Inglês</option>
-          <option value="es">Espanhol</option>
-          <option value="fr">Francês</option>
-          <option value="de">Alemão</option>
-          <option value="it">Italiano</option>
-        </select>
-      </div>
-      <div>
-        <label for="voice">Voz / Falante</label>
-        <select id="voice">
-          <option value="">Padrão do modelo</option>
-          <!-- XTTS speakers comuns (funcionam só se estiver usando XTTS) -->
-          <option value="Claribel Dervla">Claribel Dervla (feminina)</option>
-          <option value="Daisy Studious">Daisy Studious (feminina)</option>
-          <option value="Gracie Wise">Gracie Wise (feminina)</option>
-          <option value="Tammie Ema">Tammie Ema (feminina)</option>
-          <option value="Alison Dietlinde">Alison Dietlinde (feminina)</option>
-          <option value="Ana Florence">Ana Florence (feminina)</option>
-          <option value="Annmarie Nele">Annmarie Nele (feminina)</option>
-          <option value="Asya Anara">Asya Anara (feminina)</option>
-          <option value="Brenda Stern">Brenda Stern (feminina)</option>
-          <option value="Gitta Nikolina">Gitta Nikolina (feminina)</option>
-          <option value="Henriette Schurs">Henriette Schurs (feminina)</option>
-          <option value="Sofia Hellen">Sofia Hellen (feminina)</option>
-          <option value="Tammy Grit">Tammy Grit (feminina)</option>
-          <option value="Tanja Adelina">Tanja Adelina (feminina)</option>
-          <option value="Vjollca Johnnie">Vjollca Johnnie (feminina)</option>
-          <option value="Andrew Chipper">Andrew Chipper (masculina)</option>
-          <option value="Badr Odhiambo">Badr Odhiambo (masculina)</option>
-          <option value="Dionisio Schuyler">Dionisio Schuyler (masculina)</option>
-          <option value="Royston Min">Royston Min (masculina)</option>
-          <option value="Viktor Eka">Viktor Eka (masculina)</option>
-        </select>
-      </div>
+      <button id="btn">Gerar voz</button>
+      <div class="status" id="status"></div>
+      <audio id="player" controls></audio>
     </div>
-
-    <button id="btn-speak">Gerar voz</button>
-    <div class="status" id="status"></div>
-    <audio id="player" controls></audio>
-  </div>
-
-  <!-- Aba clonagem -->
-  <div id="panel-clone" class="card hidden">
-    <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0;">
-      Envie um áudio de 6–15 segundos da voz que você quer clonar ("a voz dela").
-      Funciona melhor com o modelo XTTS.
-    </p>
-
-    <label for="txt-clone">Texto</label>
-    <textarea id="txt-clone">Olá! Agora eu estou falando com a voz que você enviou.</textarea>
-
-    <label for="ref-audio" style="margin-top: 1rem;">Áudio de referência (a voz dela)</label>
-    <input type="file" id="ref-audio" accept="audio/*">
-
-    <div class="row" style="margin-top: 1rem;">
-      <div>
-        <label for="lang-clone">Idioma do texto</label>
-        <select id="lang-clone">
-          <option value="pt" selected>Português</option>
-          <option value="en">Inglês</option>
-          <option value="es">Espanhol</option>
-        </select>
-      </div>
-    </div>
-
-    <button id="btn-clone">Clonar e gerar</button>
-    <div class="status" id="status-clone"></div>
-    <audio id="player-clone" controls></audio>
   </div>
 
   <script>
-    // Troque pela URL do seu deploy (Railway / Fly)
-    const API_BASE = window.location.origin; // funciona se o demo estiver no mesmo host
+    const API = window.location.origin;
 
-    // Tabs
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById('panel-normal').classList.toggle('hidden', tab.dataset.tab !== 'normal');
-        document.getElementById('panel-clone').classList.toggle('hidden', tab.dataset.tab !== 'clone');
-      });
-    });
-
-    // Geração normal
-    document.getElementById('btn-speak').onclick = async () => {
+    document.getElementById('btn').onclick = async () => {
       const text = document.getElementById('txt').value.trim();
-      const language = document.getElementById('lang').value;
-      const voice = document.getElementById('voice').value || null;
       const status = document.getElementById('status');
       const player = document.getElementById('player');
-      const btn = document.getElementById('btn-speak');
+      const btn = document.getElementById('btn');
 
-      if (!text) { status.textContent = 'Digite algum texto.'; return; }
+      if (!text) {
+        status.textContent = 'Digite algum texto.';
+        return;
+      }
 
       btn.disabled = true;
-      status.textContent = 'Gerando áudio...';
+      status.textContent = 'Gerando voz realista...';
       player.src = '';
 
       try {
-        const resp = await fetch(`${API_BASE}/synthesize`, {
+        const resp = await fetch(`${API}/synthesize`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, language, voice_id: voice })
+          body: JSON.stringify({ text, language: 'pt' })
         });
 
         if (!resp.ok) {
           const err = await resp.json().catch(() => ({}));
-          throw new Error(err.detail || `HTTP ${resp.status}`);
+          throw new Error(err.detail || 'Erro na geração');
         }
 
         const blob = await resp.blob();
         player.src = URL.createObjectURL(blob);
         player.play();
-        status.textContent = '✅ Áudio gerado!';
-      } catch (e) {
-        status.textContent = 'Erro: ' + e.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    // Clonagem
-    document.getElementById('btn-clone').onclick = async () => {
-      const text = document.getElementById('txt-clone').value.trim();
-      const language = document.getElementById('lang-clone').value;
-      const fileInput = document.getElementById('ref-audio');
-      const status = document.getElementById('status-clone');
-      const player = document.getElementById('player-clone');
-      const btn = document.getElementById('btn-clone');
-
-      if (!text) { status.textContent = 'Digite o texto.'; return; }
-      if (!fileInput.files.length) { status.textContent = 'Envie um áudio de referência.'; return; }
-
-      btn.disabled = true;
-      status.textContent = 'Clonando voz e gerando... isso pode demorar um pouco.';
-      player.src = '';
-
-      const form = new FormData();
-      form.append('text', text);
-      form.append('language', language);
-      form.append('reference_audio', fileInput.files[0]);
-
-      try {
-        const resp = await fetch(`${API_BASE}/synthesize-clone`, {
-          method: 'POST',
-          body: form
-        });
-
-        if (!resp.ok) {
-          const err = await resp.json().catch(() => ({}));
-          throw new Error(err.detail || `HTTP ${resp.status}`);
-        }
-
-        const blob = await resp.blob();
-        player.src = URL.createObjectURL(blob);
-        player.play();
-        status.textContent = '✅ Voz clonada com sucesso!';
+        status.textContent = 'Pronto ✨';
       } catch (e) {
         status.textContent = 'Erro: ' + e.message;
       } finally {
